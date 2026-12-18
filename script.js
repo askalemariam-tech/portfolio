@@ -44,3 +44,39 @@ function type() {
     else { deleting = false; w = (w + 1) % words.length; setTimeout(type, 300); }
 }
 type();
+
+const contactForm = document.querySelector('.contact-form');
+const formStatus = document.querySelector('.form-status');
+
+contactForm.addEventListener('submit', async event => {
+    event.preventDefault();
+
+    const submitButton = contactForm.querySelector('button[type="submit"]');
+    submitButton.disabled = true;
+    formStatus.hidden = false;
+    formStatus.className = 'form-status';
+    formStatus.textContent = 'Sending your message...';
+
+    try {
+        const response = await fetch(contactForm.action, {
+            method: contactForm.method,
+            body: new FormData(contactForm),
+            headers: { Accept: 'application/json' }
+        });
+
+        if (!response.ok) {
+            formStatus.classList.add('form-status--error');
+            formStatus.textContent = 'Your message could not be sent. Please try again.';
+            return;
+        }
+
+        contactForm.reset();
+        formStatus.classList.add('form-status--success');
+        formStatus.textContent = 'Thank you! Your message has been sent.';
+    } catch {
+        formStatus.classList.add('form-status--error');
+        formStatus.textContent = 'Your message could not be sent. Please check your connection and try again.';
+    } finally {
+        submitButton.disabled = false;
+    }
+});
